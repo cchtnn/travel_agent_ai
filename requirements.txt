@@ -1,0 +1,11 @@
+python-dotenv
+langchain
+langchain-openai
+langgraph
+grandalf
+sendgrid
+streamlit
+serpapi
+langchain_groq
+google-generativeai
+langchain-google-genai

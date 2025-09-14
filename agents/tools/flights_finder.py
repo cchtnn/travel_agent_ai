@@ -22,8 +22,10 @@ class FlightsInputSchema(BaseModel):
     params: FlightsInput
 
 
-@tool(args_schema=FlightsInputSchema)
-def flights_finder(params: FlightsInput):
+@tool(args_schema=FlightsInput)
+def flights_finder(departure_airport: str = None, arrival_airport: str = None, outbound_date: str = None, 
+                  return_date: str = None, adults: int = 1, children: int = 0, 
+                  infants_in_seat: int = 0, infants_on_lap: int = 0):
     '''
     Find flights using the Google Flights engine.
 
@@ -36,16 +38,16 @@ def flights_finder(params: FlightsInput):
         'engine': 'google_flights',
         'hl': 'en',
         'gl': 'us',
-        'departure_id': params.departure_airport,
-        'arrival_id': params.arrival_airport,
-        'outbound_date': params.outbound_date,
-        'return_date': params.return_date,
+        'departure_id': departure_airport,
+        'arrival_id': arrival_airport,
+        'outbound_date': outbound_date,
+        'return_date': return_date,
         'currency': 'USD',
-        'adults': params.adults,
-        'infants_in_seat': params.infants_in_seat,
+        'adults': adults,
+        'infants_in_seat': infants_in_seat,
         'stops': '1',
-        'infants_on_lap': params.infants_on_lap,
-        'children': params.children
+        'infants_on_lap': infants_on_lap,
+        'children': children
     }
 
     try:

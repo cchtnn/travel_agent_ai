@@ -4,7 +4,7 @@ import datetime
 import operator
 import os
 from typing import Annotated, TypedDict
-
+from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 from langchain_core.messages import AnyMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI
@@ -12,6 +12,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 from sendgrid import SendGridAPIClient
 from sendgrid.helpers.mail import Mail
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 from agents.tools.flights_finder import flights_finder
 from agents.tools.hotels_finder import hotels_finder
@@ -123,7 +124,20 @@ class Agent:
 
     def __init__(self):
         self._tools = {t.name: t for t in TOOLS}
-        self._tools_llm = ChatOpenAI(model='gpt-4o').bind_tools(TOOLS)
+        # self._tools_llm = ChatOpenAI(model='gpt-4o').bind_tools(TOOLS)
+        # self._tools_llm = ChatGroq(
+        # model="llama-3.1-8b-instant",
+        # api_key=os.getenv("GROQ_API_KEY"),
+        # temperature=0,
+        # max_tokens=4192,
+        # timeout=60,
+        # max_retries=2,
+        # ).bind_tools(TOOLS)
+        self._tools_llm = ChatGoogleGenerativeAI(
+            model="gemini-1.5-flash",
+            api_key=os.getenv("GOOGLE_API_KEY"),
+            temperature=0,
+        ).bind_tools(TOOLS)
 
         builder = StateGraph(AgentState)
         builder.add_node('call_tools_llm', self.call_tools_llm)
@@ -148,7 +162,20 @@ class Agent:
 
     def email_sender(self, state: AgentState):
         print('Sending email')
-        email_llm = ChatOpenAI(model='gpt-4o', temperature=0.1)  # Instantiate another LLM
+        # email_llm = ChatOpenAI(model='gpt-4o', temperature=0.1)  # Instantiate another LLM
+        # email_llm = ChatGroq(
+        #     model="llama-3.1-8b-instant",
+        #     api_key=os.getenv("GROQ_API_KEY"),
+        #     temperature=0.1,
+        #     max_tokens=4192,
+        #     timeout=60,
+        #     max_retries=2,
+        # )
+        email_llm = ChatGoogleGenerativeAI(
+            model="gemini-1.5-flash",
+            api_key=os.getenv("GOOGLE_API_KEY"),
+            temperature=0.1,
+        )
         email_message = [SystemMessage(content=EMAILS_SYSTEM_PROMPT), HumanMessage(content=state['messages'][-1].content)]
         email_response = email_llm.invoke(email_message)
         print('Email content:', email_response.content)

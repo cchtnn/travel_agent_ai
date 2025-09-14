@@ -24,8 +24,9 @@ class HotelsInputSchema(BaseModel):
     params: HotelsInput
 
 
-@tool(args_schema=HotelsInputSchema)
-def hotels_finder(params: HotelsInput):
+@tool(args_schema=HotelsInput)
+def hotels_finder(q: str, check_in_date: str, check_out_date: str, sort_by: str = "8", 
+                 adults: int = 1, children: int = 0, rooms: int = 1, hotel_class: str = None):
     '''
     Find hotels using the Google Hotels engine.
 
@@ -34,20 +35,20 @@ def hotels_finder(params: HotelsInput):
     '''
 
     params = {
-        'api_key': os.environ.get('SERPAPI_API_KEY'),
-        'engine': 'google_hotels',
-        'hl': 'en',
-        'gl': 'us',
-        'q': params.q,
-        'check_in_date': params.check_in_date,
-        'check_out_date': params.check_out_date,
-        'currency': 'USD',
-        'adults': params.adults,
-        'children': params.children,
-        'rooms': params.rooms,
-        'sort_by': params.sort_by,
-        'hotel_class': params.hotel_class
-    }
+    'api_key': os.environ.get('SERPAPI_API_KEY'),
+    'engine': 'google_hotels',
+    'hl': 'en',
+    'gl': 'us',
+    'q': q,
+    'check_in_date': check_in_date,
+    'check_out_date': check_out_date,
+    'currency': 'USD',
+    'adults': adults,
+    'children': children,
+    'rooms': rooms,
+    'sort_by': sort_by,
+    'hotel_class': hotel_class
+}
 
     search = serpapi.search(params)
     results = search.data
